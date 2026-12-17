@@ -52,4 +52,10 @@ interface TestSessionDao {
 
     @Query("SELECT * FROM test_steps WHERE session_id = :sessionId ORDER BY step_number")
     suspend fun getSteps(sessionId: String): List<TestStepEntity>
+
+    @Query("SELECT * FROM test_sessions WHERE synced = 0 AND status IN ('completed','aborted')")
+    suspend fun getUnsyncedTerminal(): List<TestSessionEntity>
+
+    @Query("UPDATE test_sessions SET synced = 1 WHERE id = :id")
+    suspend fun markSynced(id: String)
 }

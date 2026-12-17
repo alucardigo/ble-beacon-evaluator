@@ -15,6 +15,9 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        // Supabase credentials — publishable key is safe to embed in client apps
+        buildConfigField("String", "SUPABASE_URL", "\"https://uunmyagfccvutvvscmnf.supabase.co\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_ymbdB8PL8tJF80H_IhMdRQ_nde4GM3P\"")
     }
 
     buildTypes {
@@ -72,6 +75,9 @@ dependencies {
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.1")
+
+    // WorkManager (background sync)
+    implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     // Core
     implementation("androidx.core:core-ktx:1.13.1")

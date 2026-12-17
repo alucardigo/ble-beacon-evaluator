@@ -11,28 +11,25 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import com.alucardigo.blebeaconevaluator.R
-import com.alucardigo.blebeaconevaluator.ble.BleScanner
 import com.alucardigo.blebeaconevaluator.ble.DetectedBeacon
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ScannerScreen(nav: NavController) {
-    val context = LocalContext.current
-    val scanner = remember { BleScanner(context) }
-    val beacons by scanner.beacons.collectAsState()
-    val scanning by scanner.scanning.collectAsState()
+fun ScannerScreen(nav: NavController, vm: ScannerViewModel = viewModel()) {
+    val beacons by vm.beacons.collectAsState()
+    val scanning by vm.scanning.collectAsState()
     var iBeaconOnly by remember { mutableStateOf(false) }
 
     val permLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
-        if (results.values.all { it }) scanner.startScan(iBeaconOnly)
+        if (results.values.all { it }) vm.startScan(iBeaconOnly)
     }
 
-    DisposableEffect(Unit) { onDispose { scanner.stopScan() } }
+    DisposableEffect(Unit) { onDispose { vm.stopScan() } }
 
     Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.scanner_title)) }) }) { inner ->
         Column(Modifier.fillMaxSize().padding(inner)) {
@@ -40,7 +37,7 @@ fun ScannerScreen(nav: NavController) {
                 Button(
                     onClick = {
                         if (scanning) {
-                            scanner.stopScan()
+                            vm.stopScan()
                         } else {
                             val perms = buildList {
                                 if (Build.VERSION.SDK_INT >= 31) {
@@ -56,7 +53,7 @@ fun ScannerScreen(nav: NavController) {
                 ) {
                     Text(if (scanning) stringResource(R.string.scanner_stop) else stringResource(R.string.scanner_start))
                 }
-                OutlinedButton(onClick = { scanner.clearResults() }) {
+                OutlinedButton(onClick = { vm.clearResults() }) {
                     Text(stringResource(R.string.scanner_clear))
                 }
             }
