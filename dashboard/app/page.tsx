@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import L from "leaflet";
 
 const SUPABASE_URL = "https://qmhzsvoguifyqdzlfsyv.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtaHpzdm9ndWlmeXFkemxmc3l2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzQzODk3NTAsImV4cCI6MjA0OTk2NTc1MH0.sb_publishable_no0jYXWwxPGm2-Oc9XwZFA_mGIgTcgx";
@@ -38,8 +37,9 @@ export default function Dashboard() {
   const [selected, setSelected] = useState<string | null>(null);
   const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
   const mapRef = useRef<HTMLDivElement>(null);
-  const leafletMap = useRef<L.Map | null>(null);
-  const markersRef = useRef<L.LayerGroup | null>(null);
+  const leafletMap = useRef<any>(null);
+  const markersRef = useRef<any>(null);
+  const LRef = useRef<any>(null);
 
   async function refresh() {
     const [b, r] = await Promise.all([
@@ -59,16 +59,21 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (!mapRef.current || leafletMap.current) return;
-    const map = L.map(mapRef.current).setView([-19.978, -43.983], 16);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-    }).addTo(map);
-    markersRef.current = L.layerGroup().addTo(map);
-    leafletMap.current = map;
+    import("leaflet").then((mod) => {
+      const L = mod.default;
+      LRef.current = L;
+      const map = L.map(mapRef.current!).setView([-19.978, -43.983], 16);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap",
+      }).addTo(map);
+      markersRef.current = L.layerGroup().addTo(map);
+      leafletMap.current = map;
+    });
   }, []);
 
   useEffect(() => {
-    if (!markersRef.current) return;
+    const L = LRef.current;
+    if (!markersRef.current || !L) return;
     markersRef.current.clearLayers();
 
     const latestByBeacon = new Map<string, Reading>();
@@ -99,7 +104,7 @@ export default function Dashboard() {
 
     if (latestByBeacon.size > 0) {
       const bounds = Array.from(latestByBeacon.values()).map(
-        (r) => [r.latitude!, r.longitude!] as L.LatLngTuple
+        (r) => [r.latitude!, r.longitude!] as [number, number]
       );
       leafletMap.current?.fitBounds(bounds, { padding: [50, 50], maxZoom: 18 });
     }
