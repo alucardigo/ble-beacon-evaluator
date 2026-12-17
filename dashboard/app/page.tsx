@@ -168,6 +168,24 @@ export default function Dashboard() {
               {selectedBeacon?.uuid && <InfoRow label="UUID" value={selectedBeacon.uuid} />}
               {selectedBeacon?.major != null && <InfoRow label="Major" value={String(selectedBeacon.major)} />}
               {selectedBeacon?.minor != null && <InfoRow label="Minor" value={String(selectedBeacon.minor)} />}
+              {(() => {
+                const sc = scoreBeacon(beaconReadings, selectedBeacon ?? undefined);
+                return sc.score > 0 ? (
+                  <div style={{ marginTop: 12, padding: 12, background: "#1e293b", borderRadius: 8, border: `1px solid ${verdictColor(sc.verdict)}` }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+                      <span style={{ fontWeight: 700, fontSize: 15 }}>MIP Obras Tracking</span>
+                      <span style={{ background: verdictColor(sc.verdict), color: "#000", padding: "3px 10px", borderRadius: 4, fontWeight: 700, fontSize: 13 }}>{sc.score}/100 — {sc.verdict}</span>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 12 }}>
+                      <span style={{ color: "#94a3b8" }}>Avg RSSI</span><span>{sc.avgRssi} dBm</span>
+                      <span style={{ color: "#94a3b8" }}>Stability (σ)</span><span>{sc.stdDev} dBm</span>
+                      <span style={{ color: "#94a3b8" }}>iBeacon</span><span>{sc.hasIbeacon ? "Yes" : "No"}</span>
+                      <span style={{ color: "#94a3b8" }}>GPS Rate</span><span>{sc.gpsRate}%</span>
+                      <span style={{ color: "#94a3b8" }}>Readings</span><span>{sc.readingCount}</span>
+                    </div>
+                  </div>
+                ) : null;
+              })()}
               <h3 style={{ fontSize: 14, marginTop: 16, marginBottom: 8, color: "#94a3b8" }}>Recent Readings ({beaconReadings.length})</h3>
               <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
                 <thead>
@@ -190,8 +208,11 @@ export default function Dashboard() {
             </div>
           ) : (
             <div style={{ padding: 16 }}>
-              <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>Detected Beacons ({beaconList.length})</h2>
-              {beaconList.map((b) => {
+              <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>Beacon Ranking ({beaconList.length})</h2>
+              {beaconList
+                .map((b) => ({ b, sc: scoreBeacon(readings.filter((r) => r.beacon_id === b.id), beacons.find((x) => x.id === b.id)) }))
+                .sort((a, z) => z.sc.score - a.sc.score)
+                .map(({ b, sc }) => {
                 const latest = readings.find((r) => r.beacon_id === b.id);
                 return (
                   <div
@@ -199,18 +220,17 @@ export default function Dashboard() {
                     onClick={() => setSelected(b.id)}
                     style={{ padding: 12, background: "#0f172a", borderRadius: 8, marginBottom: 8, cursor: "pointer", border: "1px solid #334155" }}
                   >
-                    <div style={{ display: "flex", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <span style={{ fontWeight: 600, fontSize: 14 }}>{b.mac}</span>
-                      <span style={{ color: rssiColor(latest?.rssi ?? -100), fontWeight: 600 }}>{latest?.rssi ?? "—"} dBm</span>
+                      <span style={{ background: verdictColor(sc.verdict), color: "#000", padding: "2px 8px", borderRadius: 4, fontSize: 11, fontWeight: 700 }}>{sc.score}pts — {sc.verdict}</span>
+                    </div>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginTop: 4 }}>
+                      <span style={{ color: rssiColor(latest?.rssi ?? -100), fontWeight: 600, fontSize: 13 }}>{latest?.rssi ?? "—"} dBm</span>
+                      {latest?.estimated_distance != null && <span style={{ fontSize: 12, color: "#94a3b8" }}>{latest.estimated_distance.toFixed(1)} m</span>}
                     </div>
                     {b.uuid && (
-                      <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
+                      <div style={{ fontSize: 11, color: "#64748b", marginTop: 2 }}>
                         {b.uuid.slice(0, 8)}… {b.major}:{b.minor}
-                      </div>
-                    )}
-                    {latest?.estimated_distance != null && (
-                      <div style={{ fontSize: 12, color: "#94a3b8" }}>
-                        {latest.estimated_distance.toFixed(1)} m — {new Date(latest.created_at).toLocaleTimeString()}
                       </div>
                     )}
                   </div>
@@ -240,6 +260,31 @@ function InfoRow({ label, value }: { label: string; value: string }) {
       <span style={{ fontFamily: "monospace", fontSize: 12 }}>{value}</span>
     </div>
   );
+}
+
+function scoreBeacon(bReadings: Reading[], beacon: Beacon | undefined) {
+  if (bReadings.length < 3) return { score: 0, verdict: "Insufficient data" as const, details: "Need at least 3 readings" };
+  const rssis = bReadings.map((r) => r.rssi);
+  const avgRssi = rssis.reduce((a, b) => a + b, 0) / rssis.length;
+  const stdDev = Math.sqrt(rssis.map((r) => (r - avgRssi) ** 2).reduce((a, b) => a + b, 0) / rssis.length);
+  const hasIbeacon = !!(beacon?.uuid && beacon.major != null && beacon.minor != null);
+  const gpsRate = bReadings.filter((r) => r.latitude).length / bReadings.length;
+
+  let score = 0;
+  score += avgRssi > -60 ? 30 : avgRssi > -75 ? 20 : avgRssi > -85 ? 10 : 0;
+  score += stdDev < 5 ? 25 : stdDev < 10 ? 15 : stdDev < 15 ? 5 : 0;
+  score += hasIbeacon ? 25 : 0;
+  score += Math.min(bReadings.length, 20) * 0.5;
+  score += gpsRate * 10;
+
+  const verdict = score >= 60 ? "Compatible" as const : score >= 35 ? "Marginal" as const : "Not suitable" as const;
+  return { score: Math.round(score), verdict, avgRssi: Math.round(avgRssi), stdDev: Math.round(stdDev * 10) / 10, hasIbeacon, gpsRate: Math.round(gpsRate * 100), readingCount: bReadings.length };
+}
+
+function verdictColor(verdict: string) {
+  if (verdict === "Compatible") return "#22c55e";
+  if (verdict === "Marginal") return "#eab308";
+  return "#ef4444";
 }
 
 function rssiColor(rssi: number): string {
