@@ -28,10 +28,12 @@ async function supaFetch<T>(table: string, query = ""): Promise<T[]> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
     headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
   });
-  return res.json();
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
 }
 
 export default function Dashboard() {
+  const [mounted, setMounted] = useState(false);
   const [beacons, setBeacons] = useState<Beacon[]>([]);
   const [readings, setReadings] = useState<Reading[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -52,6 +54,7 @@ export default function Dashboard() {
   }
 
   useEffect(() => {
+    setMounted(true);
     refresh();
     const iv = setInterval(refresh, 30_000);
     return () => clearInterval(iv);
@@ -118,6 +121,8 @@ export default function Dashboard() {
   const totalReadings = readings.length;
   const uniqueBeacons = new Set(readings.map((r) => r.beacon_id)).size;
   const withGps = readings.filter((r) => r.latitude).length;
+
+  if (!mounted) return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", color: "#94a3b8" }}>Loading dashboard...</div>;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
