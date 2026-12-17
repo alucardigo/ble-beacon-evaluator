@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BLE Beacon Evaluator</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_scanner">Scanner</string>
+    <string name="nav_tests">Tests</string>
+    <string name="nav_manual">Manual</string>
+
+    <!-- Home -->
+    <string name="home_title">Beacon Evaluator</string>
+    <string name="home_scan_free">Free Scan</string>
+    <string name="home_scan_protocol">Test Protocol</string>
+    <string name="home_device_id">Device ID</string>
+    <string name="home_beacons_found">Beacons Found</string>
+    <string name="home_sessions_today">Sessions Today</string>
+    <string name="home_sync_status">Sync Status</string>
+    <string name="home_synced">Synced</string>
+    <string name="home_pending">Pending</string>
+    <string name="home_offline">Offline</string>
+
+    <!-- Scanner -->
+    <string name="scanner_title">BLE Scanner</string>
+    <string name="scanner_start">Start Scan</string>
+    <string name="scanner_stop">Stop Scan</string>
+    <string name="scanner_clear">Clear</string>
+    <string name="scanner_ibeacon_only">iBeacon Only</string>
+    <string name="scanner_all_devices">All Devices</string>
+    <string name="scanner_no_results">No beacons detected. Make sure Bluetooth is enabled and beacons are nearby.</string>
+
+    <!-- Beacon Detail -->
+    <string name="detail_title">Beacon Detail</string>
+    <string name="detail_uuid">UUID</string>
+    <string name="detail_major">Major</string>
+    <string name="detail_minor">Minor</string>
+    <string name="detail_rssi">RSSI</string>
+    <string name="detail_tx_power">TX Power</string>
+    <string name="detail_distance">Distance</string>
+    <string name="detail_mac">MAC Address</string>
+    <string name="detail_frame_type">Frame Type</string>
+    <string name="detail_connect_gatt">Connect (GATT)</string>
+    <string name="detail_battery">Battery</string>
+    <string name="detail_firmware">Firmware</string>
+    <string name="detail_manufacturer">Manufacturer</string>
+    <string name="detail_model">Model</string>
+
+    <!-- GATT -->
+    <string name="gatt_title">GATT Configuration</string>
+    <string name="gatt_connecting">Connecting…</string>
+    <string name="gatt_authenticating">Authenticating…</string>
+    <string name="gatt_connected">Connected</string>
+    <string name="gatt_disconnected">Disconnected</string>
+    <string name="gatt_error">Connection Error</string>
+    <string name="gatt_password">Password</string>
+    <string name="gatt_connect">Connect</string>
+    <string name="gatt_disconnect">Disconnect</string>
+    <string name="gatt_read_config">Read Config</string>
+    <string name="gatt_services">GATT Services</string>
+
+    <!-- Test Protocol -->
+    <string name="test_title">Test Protocol</string>
+    <string name="test_select_protocol">Select Test Protocol</string>
+    <string name="test_start">Start Test</string>
+    <string name="test_abort">Abort</string>
+    <string name="test_step">Step %1$d of %2$d</string>
+    <string name="test_pass">Pass</string>
+    <string name="test_fail">Fail</string>
+    <string name="test_skip">Skip</string>
+    <string name="test_complete">Test Complete</string>
+    <string name="test_result_summary">Results: %1$d passed, %2$d failed, %3$d skipped</string>
+
+    <!-- Protocols -->
+    <string name="protocol_basic_adv">Basic Advertisement Check</string>
+    <string name="protocol_rssi_stability">RSSI Stability Test</string>
+    <string name="protocol_range">Range Test</string>
+    <string name="protocol_battery">Battery Life Check</string>
+    <string name="protocol_gatt_config">GATT Configuration Test</string>
+    <string name="protocol_multi_beacon">Multi-Beacon Density Test</string>
+    <string name="protocol_endurance">Endurance Test</string>
+
+    <!-- Permissions -->
+    <string name="permission_ble_title">Bluetooth Permission Required</string>
+    <string name="permission_ble_message">This app needs Bluetooth access to scan for and connect to BLE beacons.</string>
+    <string name="permission_location_title">Location Permission Required</string>
+    <string name="permission_location_message">Android requires location permission for BLE scanning. Your location is never collected or transmitted.</string>
+    <string name="permission_grant">Grant Permission</string>
+
+    <!-- Units -->
+    <string name="unit_dbm">dBm</string>
+    <string name="unit_meters">m</string>
+    <string name="unit_percent">%</string>
+    <string name="unit_ms">ms</string>
+</resources>

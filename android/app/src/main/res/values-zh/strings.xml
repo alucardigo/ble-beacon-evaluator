@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">BLE信标评估器</string>
+
+    <!-- 导航 -->
+    <string name="nav_home">首页</string>
+    <string name="nav_scanner">扫描器</string>
+    <string name="nav_tests">测试</string>
+    <string name="nav_manual">手册</string>
+
+    <!-- 首页 -->
+    <string name="home_title">信标评估器</string>
+    <string name="home_scan_free">自由扫描</string>
+    <string name="home_scan_protocol">测试协议</string>
+    <string name="home_device_id">设备ID</string>
+    <string name="home_beacons_found">发现信标</string>
+    <string name="home_sessions_today">今日会话</string>
+    <string name="home_sync_status">同步状态</string>
+    <string name="home_synced">已同步</string>
+    <string name="home_pending">等待中</string>
+    <string name="home_offline">离线</string>
+
+    <!-- 扫描器 -->
+    <string name="scanner_title">BLE扫描器</string>
+    <string name="scanner_start">开始扫描</string>
+    <string name="scanner_stop">停止扫描</string>
+    <string name="scanner_clear">清除</string>
+    <string name="scanner_ibeacon_only">仅iBeacon</string>
+    <string name="scanner_all_devices">所有设备</string>
+    <string name="scanner_no_results">未检测到信标。请确保蓝牙已开启并且信标在附近。</string>
+
+    <!-- 信标详情 -->
+    <string name="detail_title">信标详情</string>
+    <string name="detail_uuid">UUID</string>
+    <string name="detail_major">主要值</string>
+    <string name="detail_minor">次要值</string>
+    <string name="detail_rssi">信号强度</string>
+    <string name="detail_tx_power">发射功率</string>
+    <string name="detail_distance">距离</string>
+    <string name="detail_mac">MAC地址</string>
+    <string name="detail_frame_type">帧类型</string>
+    <string name="detail_connect_gatt">连接 (GATT)</string>
+    <string name="detail_battery">电量</string>
+    <string name="detail_firmware">固件版本</string>
+    <string name="detail_manufacturer">制造商</string>
+    <string name="detail_model">型号</string>
+
+    <!-- GATT -->
+    <string name="gatt_title">GATT配置</string>
+    <string name="gatt_connecting">连接中…</string>
+    <string name="gatt_authenticating">认证中…</string>
+    <string name="gatt_connected">已连接</string>
+    <string name="gatt_disconnected">已断开</string>
+    <string name="gatt_error">连接错误</string>
+    <string name="gatt_password">密码</string>
+    <string name="gatt_connect">连接</string>
+    <string name="gatt_disconnect">断开</string>
+    <string name="gatt_read_config">读取配置</string>
+    <string name="gatt_services">GATT服务</string>
+
+    <!-- 测试协议 -->
+    <string name="test_title">测试协议</string>
+    <string name="test_select_protocol">选择测试协议</string>
+    <string name="test_start">开始测试</string>
+    <string name="test_abort">中止</string>
+    <string name="test_step">第%1$d步，共%2$d步</string>
+    <string name="test_pass">通过</string>
+    <string name="test_fail">失败</string>
+    <string name="test_skip">跳过</string>
+    <string name="test_complete">测试完成</string>
+    <string name="test_result_summary">结果：%1$d通过，%2$d失败，%3$d跳过</string>
+
+    <!-- 协议 -->
+    <string name="protocol_basic_adv">基本广播检查</string>
+    <string name="protocol_rssi_stability">RSSI稳定性测试</string>
+    <string name="protocol_range">距离测试</string>
+    <string name="protocol_battery">电池寿命检查</string>
+    <string name="protocol_gatt_config">GATT配置测试</string>
+    <string name="protocol_multi_beacon">多信标密度测试</string>
+    <string name="protocol_endurance">耐久性测试</string>
+
+    <!-- 权限 -->
+    <string name="permission_ble_title">需要蓝牙权限</string>
+    <string name="permission_ble_message">此应用需要蓝牙访问权限来扫描和连接BLE信标。</string>
+    <string name="permission_location_title">需要位置权限</string>
+    <string name="permission_location_message">Android需要位置权限才能进行BLE扫描。您的位置不会被收集或传输。</string>
+    <string name="permission_grant">授予权限</string>
+
+    <!-- 单位 -->
+    <string name="unit_dbm">dBm</string>
+    <string name="unit_meters">米</string>
+    <string name="unit_percent">%</string>
+    <string name="unit_ms">毫秒</string>
+</resources>
