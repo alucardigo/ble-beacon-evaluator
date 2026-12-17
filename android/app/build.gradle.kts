@@ -15,9 +15,11 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
-        // Supabase credentials — publishable key is safe to embed in client apps
-        buildConfigField("String", "SUPABASE_URL", "\"https://uunmyagfccvutvvscmnf.supabase.co\"")
-        buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_ymbdB8PL8tJF80H_IhMdRQ_nde4GM3P\"")
+        // Supabase credentials (Singapore ap-southeast-1 — accessible from China without VPN)
+        buildConfigField("String", "SUPABASE_URL", "\"https://qmhzsvoguifyqdzlfsyv.supabase.co\"")
+        buildConfigField("String", "SUPABASE_KEY", "\"sb_publishable_no0jYXWwxPGm2-Oc9XwZFA_mGIgTcgx\"")
+        // Cloudflare Worker relay — secondary push if Supabase is unreachable
+        buildConfigField("String", "RELAY_URL", "\"https://ble-beacon-relay.drigo-faria-dev.workers.dev\"")
     }
 
     buildTypes {
