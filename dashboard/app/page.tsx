@@ -2,7 +2,7 @@
 import { useEffect, useState, useRef } from "react";
 
 const SUPABASE_URL = "https://qmhzsvoguifyqdzlfsyv.supabase.co";
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtaHpzdm9ndWlmeXFkemxmc3l2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzQzODk3NTAsImV4cCI6MjA0OTk2NTc1MH0.sb_publishable_no0jYXWwxPGm2-Oc9XwZFA_mGIgTcgx";
+const SUPABASE_KEY = "sb_publishable_no0jYXWwxPGm2-Oc9XwZFA_mGIgTcgx";
 
 interface Beacon {
   id: string;
