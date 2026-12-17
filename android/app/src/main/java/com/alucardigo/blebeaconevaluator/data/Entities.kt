@@ -46,6 +46,8 @@ data class ReadingEntity(
     @ColumnInfo(name = "estimated_distance") val estimatedDistance: Double? = null,
     @ColumnInfo(name = "frame_type") val frameType: String,
     @ColumnInfo(name = "raw_adv_hex") val rawAdvHex: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
     @ColumnInfo(name = "created_at") val createdAt: Long = System.currentTimeMillis(),
     @ColumnInfo(name = "synced") val synced: Boolean = false
 )

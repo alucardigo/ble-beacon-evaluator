@@ -1,0 +1,237 @@
+"use client";
+import { useEffect, useState, useRef } from "react";
+import L from "leaflet";
+
+const SUPABASE_URL = "https://qmhzsvoguifyqdzlfsyv.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFtaHpzdm9ndWlmeXFkemxmc3l2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3MzQzODk3NTAsImV4cCI6MjA0OTk2NTc1MH0.sb_publishable_no0jYXWwxPGm2-Oc9XwZFA_mGIgTcgx";
+
+interface Beacon {
+  id: string;
+  mac: string;
+  uuid: string | null;
+  major: number | null;
+  minor: number | null;
+}
+
+interface Reading {
+  id: number;
+  beacon_id: string;
+  device_id: string;
+  rssi: number;
+  smoothed_rssi: number | null;
+  estimated_distance: number | null;
+  latitude: number | null;
+  longitude: number | null;
+  created_at: string;
+}
+
+async function supaFetch<T>(table: string, query = ""): Promise<T[]> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` },
+  });
+  return res.json();
+}
+
+export default function Dashboard() {
+  const [beacons, setBeacons] = useState<Beacon[]>([]);
+  const [readings, setReadings] = useState<Reading[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
+  const mapRef = useRef<HTMLDivElement>(null);
+  const leafletMap = useRef<L.Map | null>(null);
+  const markersRef = useRef<L.LayerGroup | null>(null);
+
+  async function refresh() {
+    const [b, r] = await Promise.all([
+      supaFetch<Beacon>("beacons"),
+      supaFetch<Reading>("beacon_readings", "order=id.desc&limit=500"),
+    ]);
+    setBeacons(b);
+    setReadings(r);
+    setLastRefresh(new Date());
+  }
+
+  useEffect(() => {
+    refresh();
+    const iv = setInterval(refresh, 30_000);
+    return () => clearInterval(iv);
+  }, []);
+
+  useEffect(() => {
+    if (!mapRef.current || leafletMap.current) return;
+    const map = L.map(mapRef.current).setView([-19.978, -43.983], 16);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap",
+    }).addTo(map);
+    markersRef.current = L.layerGroup().addTo(map);
+    leafletMap.current = map;
+  }, []);
+
+  useEffect(() => {
+    if (!markersRef.current) return;
+    markersRef.current.clearLayers();
+
+    const latestByBeacon = new Map<string, Reading>();
+    for (const r of readings) {
+      if (r.latitude && r.longitude) {
+        const existing = latestByBeacon.get(r.beacon_id);
+        if (!existing || r.id > existing.id) latestByBeacon.set(r.beacon_id, r);
+      }
+    }
+
+    latestByBeacon.forEach((r, beaconId) => {
+      const beacon = beacons.find((b) => b.id === beaconId);
+      const label = beacon?.uuid
+        ? `${beacon.major}:${beacon.minor}`
+        : beacon?.mac || beaconId.slice(0, 8);
+
+      const icon = L.divIcon({
+        className: "",
+        html: `<div style="background:#6366f1;color:white;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;white-space:nowrap;border:2px solid #818cf8;box-shadow:0 2px 8px rgba(0,0,0,0.3)">${label} (${r.rssi} dBm)</div>`,
+        iconSize: [0, 0],
+        iconAnchor: [0, 0],
+      });
+
+      L.marker([r.latitude!, r.longitude!], { icon })
+        .on("click", () => setSelected(beaconId))
+        .addTo(markersRef.current!);
+    });
+
+    if (latestByBeacon.size > 0) {
+      const bounds = Array.from(latestByBeacon.values()).map(
+        (r) => [r.latitude!, r.longitude!] as L.LatLngTuple
+      );
+      leafletMap.current?.fitBounds(bounds, { padding: [50, 50], maxZoom: 18 });
+    }
+  }, [beacons, readings]);
+
+  const beaconReadings = selected
+    ? readings.filter((r) => r.beacon_id === selected).slice(0, 50)
+    : [];
+  const selectedBeacon = beacons.find((b) => b.id === selected);
+
+  const totalReadings = readings.length;
+  const uniqueBeacons = new Set(readings.map((r) => r.beacon_id)).size;
+  const withGps = readings.filter((r) => r.latitude).length;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", height: "100vh" }}>
+      {/* Header */}
+      <header style={{ padding: "12px 20px", background: "#1e293b", borderBottom: "1px solid #334155", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <h1 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>BLE Beacon Dashboard</h1>
+          <span style={{ fontSize: 12, color: "#94a3b8" }}>Real-time tracking from China</span>
+        </div>
+        <div style={{ display: "flex", gap: 20, fontSize: 13 }}>
+          <Stat label="Beacons" value={uniqueBeacons} />
+          <Stat label="Readings" value={totalReadings} />
+          <Stat label="With GPS" value={withGps} />
+          <span style={{ color: "#94a3b8" }}>
+            Last: {lastRefresh.toLocaleTimeString()}
+          </span>
+          <button onClick={refresh} style={{ background: "#6366f1", color: "white", border: "none", borderRadius: 6, padding: "4px 12px", cursor: "pointer", fontSize: 13 }}>
+            Refresh
+          </button>
+        </div>
+      </header>
+
+      {/* Main */}
+      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
+        {/* Map */}
+        <div ref={mapRef} style={{ flex: 2, minHeight: 0 }} />
+
+        {/* Sidebar */}
+        <div style={{ flex: 1, background: "#1e293b", borderLeft: "1px solid #334155", overflow: "auto", minWidth: 360 }}>
+          {selected && selectedBeacon ? (
+            <div style={{ padding: 16 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+                <h2 style={{ margin: 0, fontSize: 16 }}>Beacon Detail</h2>
+                <button onClick={() => setSelected(null)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 18 }}>✕</button>
+              </div>
+              <InfoRow label="MAC" value={selectedBeacon.mac} />
+              {selectedBeacon.uuid && <InfoRow label="UUID" value={selectedBeacon.uuid} />}
+              {selectedBeacon.major != null && <InfoRow label="Major" value={String(selectedBeacon.major)} />}
+              {selectedBeacon.minor != null && <InfoRow label="Minor" value={String(selectedBeacon.minor)} />}
+              <InfoRow label="Tag Key" value={selectedBeacon.uuid ? `${selectedBeacon.uuid.slice(0,8)}...${selectedBeacon.major}:${selectedBeacon.minor}` : selectedBeacon.mac} />
+              <h3 style={{ fontSize: 14, marginTop: 16, marginBottom: 8, color: "#94a3b8" }}>Recent Readings ({beaconReadings.length})</h3>
+              <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ color: "#94a3b8", textAlign: "left" }}>
+                    <th style={th}>RSSI</th><th style={th}>Dist</th><th style={th}>Lat</th><th style={th}>Lng</th><th style={th}>Time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {beaconReadings.map((r) => (
+                    <tr key={r.id} style={{ borderTop: "1px solid #334155" }}>
+                      <td style={td}>{r.rssi} dBm</td>
+                      <td style={td}>{r.estimated_distance?.toFixed(1) ?? "—"} m</td>
+                      <td style={td}>{r.latitude?.toFixed(4) ?? "—"}</td>
+                      <td style={td}>{r.longitude?.toFixed(4) ?? "—"}</td>
+                      <td style={td}>{new Date(r.created_at).toLocaleTimeString()}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div style={{ padding: 16 }}>
+              <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>Detected Beacons ({beacons.length})</h2>
+              {beacons.map((b) => {
+                const latest = readings.find((r) => r.beacon_id === b.id);
+                return (
+                  <div
+                    key={b.id}
+                    onClick={() => setSelected(b.id)}
+                    style={{ padding: 12, background: "#0f172a", borderRadius: 8, marginBottom: 8, cursor: "pointer", border: "1px solid #334155" }}
+                  >
+                    <div style={{ display: "flex", justifyContent: "space-between" }}>
+                      <span style={{ fontWeight: 600, fontSize: 14 }}>{b.mac}</span>
+                      <span style={{ color: rssiColor(latest?.rssi ?? -100), fontWeight: 600 }}>{latest?.rssi ?? "—"} dBm</span>
+                    </div>
+                    {b.uuid && (
+                      <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4 }}>
+                        {b.uuid.slice(0, 8)}… {b.major}:{b.minor}
+                      </div>
+                    )}
+                    {latest?.estimated_distance != null && (
+                      <div style={{ fontSize: 12, color: "#94a3b8" }}>
+                        {latest.estimated_distance.toFixed(1)} m — {new Date(latest.created_at).toLocaleTimeString()}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Stat({ label, value }: { label: string; value: number }) {
+  return (
+    <div style={{ textAlign: "center" }}>
+      <div style={{ fontSize: 16, fontWeight: 700, color: "#6366f1" }}>{value}</div>
+      <div style={{ fontSize: 11, color: "#94a3b8" }}>{label}</div>
+    </div>
+  );
+}
+
+function InfoRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: "1px solid #334155", fontSize: 13 }}>
+      <span style={{ color: "#94a3b8" }}>{label}</span>
+      <span style={{ fontFamily: "monospace", fontSize: 12 }}>{value}</span>
+    </div>
+  );
+}
+
+function rssiColor(rssi: number): string {
+  if (rssi > -50) return "#22c55e";
+  if (rssi > -70) return "#eab308";
+  return "#ef4444";
+}
+
+const th: React.CSSProperties = { padding: "4px 6px", fontWeight: 500 };
+const td: React.CSSProperties = { padding: "4px 6px" };

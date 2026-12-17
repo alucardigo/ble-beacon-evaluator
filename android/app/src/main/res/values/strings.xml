@@ -86,6 +86,12 @@
     <string name="permission_location_message">Android requires location permission for BLE scanning. Your location is never collected or transmitted.</string>
     <string name="permission_grant">Grant Permission</string>
 
+    <!-- Sync -->
+    <string name="sync_now">Sync Now</string>
+    <string name="sync_syncing">Syncing…</string>
+    <string name="sync_done">Synced!</string>
+    <string name="sync_failed">Sync Failed</string>
+
     <!-- Units -->
     <string name="unit_dbm">dBm</string>
     <string name="unit_meters">m</string>

@@ -86,6 +86,12 @@
     <string name="permission_location_message">Android需要位置权限才能进行BLE扫描。您的位置不会被收集或传输。</string>
     <string name="permission_grant">授予权限</string>
 
+    <!-- 同步 -->
+    <string name="sync_now">立即同步</string>
+    <string name="sync_syncing">同步中…</string>
+    <string name="sync_done">已同步！</string>
+    <string name="sync_failed">同步失败</string>
+
     <!-- 单位 -->
     <string name="unit_dbm">dBm</string>
     <string name="unit_meters">米</string>

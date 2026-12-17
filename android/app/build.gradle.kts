@@ -7,12 +7,12 @@ plugins {
 
 android {
     namespace = "com.alucardigo.blebeaconevaluator"
-    compileSdk = 34
+    compileSdk = 35
 
     defaultConfig {
         applicationId = "com.alucardigo.blebeaconevaluator"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
         // Supabase credentials (Singapore ap-southeast-1 — accessible from China without VPN)
@@ -67,12 +67,8 @@ dependencies {
     implementation("androidx.room:room-ktx:$roomVersion")
     ksp("androidx.room:room-compiler:$roomVersion")
 
-    // Supabase Kotlin SDK
-    implementation(platform("io.github.jan-tennert.supabase:bom:3.0.0"))
-    implementation("io.github.jan-tennert.supabase:postgrest-kt")
-    implementation("io.github.jan-tennert.supabase:realtime-kt")
-
-    // Ktor (HTTP client for Supabase)
+    // Ktor (HTTP client for direct REST to Supabase)
+    implementation("io.ktor:ktor-client-core:2.3.12")
     implementation("io.ktor:ktor-client-okhttp:2.3.12")
 
     // Coroutines
