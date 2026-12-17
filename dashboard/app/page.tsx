@@ -63,7 +63,7 @@ export default function Dashboard() {
   useEffect(() => {
     if (!mapRef.current || leafletMap.current) return;
     import("leaflet").then((mod) => {
-      const L = mod.default;
+      const L = mod.default || mod;
       LRef.current = L;
       const map = L.map(mapRef.current!).setView([-19.978, -43.983], 16);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -71,8 +71,9 @@ export default function Dashboard() {
       }).addTo(map);
       markersRef.current = L.layerGroup().addTo(map);
       leafletMap.current = map;
-    });
-  }, []);
+      setTimeout(() => map.invalidateSize(), 100);
+    }).catch((e) => console.error("Leaflet load failed:", e));
+  }, [mounted]);
 
   useEffect(() => {
     const L = LRef.current;
@@ -119,8 +120,12 @@ export default function Dashboard() {
   const selectedBeacon = beacons.find((b) => b.id === selected);
 
   const totalReadings = readings.length;
-  const uniqueBeacons = new Set(readings.map((r) => r.beacon_id)).size;
   const withGps = readings.filter((r) => r.latitude).length;
+
+  const beaconList = beacons.length > 0 ? beacons : Array.from(
+    new Map(readings.map((r) => [r.beacon_id, { id: r.beacon_id, mac: r.beacon_id.slice(0, 17), uuid: null, major: null, minor: null } as Beacon])).values()
+  );
+  const uniqueBeacons = beaconList.length;
 
   if (!mounted) return <div style={{ display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", color: "#94a3b8" }}>Loading dashboard...</div>;
 
@@ -152,17 +157,17 @@ export default function Dashboard() {
 
         {/* Sidebar */}
         <div style={{ flex: 1, background: "#1e293b", borderLeft: "1px solid #334155", overflow: "auto", minWidth: 360 }}>
-          {selected && selectedBeacon ? (
+          {selected ? (
             <div style={{ padding: 16 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
                 <h2 style={{ margin: 0, fontSize: 16 }}>Beacon Detail</h2>
                 <button onClick={() => setSelected(null)} style={{ background: "none", border: "none", color: "#94a3b8", cursor: "pointer", fontSize: 18 }}>✕</button>
               </div>
-              <InfoRow label="MAC" value={selectedBeacon.mac} />
-              {selectedBeacon.uuid && <InfoRow label="UUID" value={selectedBeacon.uuid} />}
-              {selectedBeacon.major != null && <InfoRow label="Major" value={String(selectedBeacon.major)} />}
-              {selectedBeacon.minor != null && <InfoRow label="Minor" value={String(selectedBeacon.minor)} />}
-              <InfoRow label="Tag Key" value={selectedBeacon.uuid ? `${selectedBeacon.uuid.slice(0,8)}...${selectedBeacon.major}:${selectedBeacon.minor}` : selectedBeacon.mac} />
+              <InfoRow label="ID" value={selected.slice(0, 12) + "…"} />
+              {selectedBeacon && <InfoRow label="MAC" value={selectedBeacon.mac} />}
+              {selectedBeacon?.uuid && <InfoRow label="UUID" value={selectedBeacon.uuid} />}
+              {selectedBeacon?.major != null && <InfoRow label="Major" value={String(selectedBeacon.major)} />}
+              {selectedBeacon?.minor != null && <InfoRow label="Minor" value={String(selectedBeacon.minor)} />}
               <h3 style={{ fontSize: 14, marginTop: 16, marginBottom: 8, color: "#94a3b8" }}>Recent Readings ({beaconReadings.length})</h3>
               <table style={{ width: "100%", fontSize: 12, borderCollapse: "collapse" }}>
                 <thead>
@@ -185,8 +190,8 @@ export default function Dashboard() {
             </div>
           ) : (
             <div style={{ padding: 16 }}>
-              <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>Detected Beacons ({beacons.length})</h2>
-              {beacons.map((b) => {
+              <h2 style={{ margin: "0 0 12px", fontSize: 16 }}>Detected Beacons ({beaconList.length})</h2>
+              {beaconList.map((b) => {
                 const latest = readings.find((r) => r.beacon_id === b.id);
                 return (
                   <div
