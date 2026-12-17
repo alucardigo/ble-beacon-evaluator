@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
 
 class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, params) {
 
-    private val db = AppDatabase.getInstance(ctx)
+    private val db = AppDatabase.get(ctx)
     private val http = HttpClient(OkHttp)
 
     override suspend fun doWork(): Result {
@@ -49,7 +49,7 @@ class SyncWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx, 
     private suspend fun syncSessions() {
         // shortcut: only syncs sessions in terminal states; active sessions are handled separately
         val sessions = db.testSessionDao().getUnsyncedTerminal()
-        sessions.forEach { s ->
+        for (s in sessions) {
             val row = buildJsonObject {
                 put("device_id", s.deviceId)
                 put("protocol_id", s.protocolId)

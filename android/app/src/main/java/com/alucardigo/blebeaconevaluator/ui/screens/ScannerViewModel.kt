@@ -16,7 +16,7 @@ import java.util.UUID
 class ScannerViewModel(app: Application) : AndroidViewModel(app) {
 
     val scanner = BleScanner(app)
-    private val db = AppDatabase.getInstance(app)
+    private val db = AppDatabase.get(app)
     private val deviceId = getOrCreate(app)
 
     val beacons get() = scanner.beacons
@@ -46,7 +46,7 @@ class ScannerViewModel(app: Application) : AndroidViewModel(app) {
             ))
             db.readingDao().insert(ReadingEntity(
                 beaconId = beaconId, deviceId = deviceId,
-                rssi = d.rssi, smoothedRssi = d.smoothedRssi,
+                rssi = d.rssi, smoothedRssi = d.rssi.toDouble(),
                 txPower = d.txPower, estimatedDistance = d.distance,
                 frameType = if (d.uuid != null) "ibeacon" else "unknown",
             ))
