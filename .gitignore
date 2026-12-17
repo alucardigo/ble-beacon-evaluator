@@ -1,0 +1,32 @@
+# Android
+*.iml
+.gradle
+/android/local.properties
+/android/.idea
+/android/build/
+/android/app/build/
+/android/app/release/
+/android/captures
+.externalNativeBuild
+
+# Node/Next.js
+node_modules/
+.next/
+out/
+.env*.local
+
+# Research (decompiled source is too large for git)
+research/decompiled/
+research/minew-apks/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Supabase
+supabase/.temp/
